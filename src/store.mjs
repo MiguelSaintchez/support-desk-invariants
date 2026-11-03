@@ -36,6 +36,15 @@ export function openStore(path) {
       (101, 'alpha', 'Jordan Demo', 'Cannot resume my practice exam'),
       (202, 'beta', 'Casey Example', 'Course completion is missing');
   `);
+  // Single-process app: an attempt still SENDING at startup belonged to a process that died mid-send.
+  // The provider may or may not have it, so it becomes UNKNOWN and waits for Check delivery.
+  tx(db, () => {
+    for (const a of db.prepare("SELECT id, ticket_id, client_ref FROM attempts WHERE state = 'SENDING'").all()) {
+      db.prepare("UPDATE attempts SET state = 'UNKNOWN' WHERE id = ?").run(a.id);
+      db.prepare("UPDATE tickets SET send_state = 'UNKNOWN' WHERE id = ?").run(a.ticket_id);
+      record(db, a.ticket_id, 'restart_recovery', `${a.client_ref} was in flight at restart; outcome unknown`);
+    }
+  });
   return db;
 }
 

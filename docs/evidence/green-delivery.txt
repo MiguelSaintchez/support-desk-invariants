@@ -1,0 +1,15 @@
+✔ an accepted-then-timeout send is recorded as UNKNOWN and never retried (15.3786ms)
+✔ an unresolved delivery blocks sending any other version (5.4265ms)
+✔ a restart during a send leaves UNKNOWN and does not send a second time (89.0913ms)
+✔ reconcile resolves UNKNOWN to SENT from provider evidence without resending (4.9442ms)
+✔ reconcile with not_found stays UNKNOWN and does not resend (4.5108ms)
+✔ reconcile with throw stays UNKNOWN and does not resend (4.1872ms)
+✔ an explicit rejection before acceptance is a safe FAILED that can be sent again (5.4995ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 376.7557

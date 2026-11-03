@@ -1,0 +1,139 @@
+✖ an accepted-then-timeout send is recorded as UNKNOWN and never retried (7.4699ms)
+✖ an unresolved delivery blocks sending any other version (4.3397ms)
+✖ a restart during a send leaves UNKNOWN and does not send a second time (115.1162ms)
+✖ reconcile resolves UNKNOWN to SENT from provider evidence without resending (1.8724ms)
+✖ reconcile with not_found stays UNKNOWN and does not resend (2.7847ms)
+✖ reconcile with throw stays UNKNOWN and does not resend (1.8554ms)
+✖ an explicit rejection before acceptance is a safe FAILED that can be sent again (2.8089ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 388.2188
+
+✖ failing tests:
+
+test at test\delivery.test.mjs:37:1
+✖ an accepted-then-timeout send is recorded as UNKNOWN and never retried (7.4699ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (test/delivery.test.mjs:43:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\delivery.test.mjs:56:1
+✖ an unresolved delivery blocks sending any other version (4.3397ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (test/delivery.test.mjs:64:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 409, message: /Unresolved delivery/ },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\delivery.test.mjs:70:1
+✖ a restart during a send leaves UNKNOWN and does not send a second time (115.1162ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'SENDING'
+  - 'UNKNOWN'
+  
+      at TestContext.<anonymous> (test/delivery.test.mjs:85:14)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'SENDING',
+    expected: 'UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\delivery.test.mjs:94:1
+✖ reconcile resolves UNKNOWN to SENT from provider evidence without resending (1.8724ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (test/delivery.test.mjs:100:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\delivery.test.mjs:110:3
+✖ reconcile with not_found stays UNKNOWN and does not resend (2.7847ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (test/delivery.test.mjs:116:14)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\delivery.test.mjs:110:3
+✖ reconcile with throw stays UNKNOWN and does not resend (1.8554ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (test/delivery.test.mjs:116:14)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\delivery.test.mjs:126:1
+✖ an explicit rejection before acceptance is a safe FAILED that can be sent again (2.8089ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (test/delivery.test.mjs:132:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

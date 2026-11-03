@@ -16,7 +16,20 @@
 - The provider receives the body snapshot stored on the attempt, not the live draft.
 - Test: `test/approval.test.mjs` (edit after approval, two overlapping sends, repeated click, snapshot).
 
+**Honest delivery and recovery**
+- The starter retried a failed send with a fresh `clientRef`, so a 504 after acceptance reached the customer twice. Now there is one provider call per claim, with the `clientRef` stored on the attempt before the call.
+- Outcomes: success is `SENT` with `provider_id`; a 503 (`not_accepted`) is `FAILED` and may be sent again with the same attempt; anything else is `UNKNOWN`, audited, and answered with 502 "do not resend".
+- While any attempt is `SENDING` or `UNKNOWN`, no version of that ticket can be sent (409). On startup, a leftover `SENDING` becomes `UNKNOWN` with a `restart_recovery` audit entry.
+- `reconcile` looks up the stored `clientRef`: `delivered` resolves to `SENT` without resending; `not_found` or a failed lookup stays `UNKNOWN` (`reconcile_inconclusive`).
+- Test: `test/delivery.test.mjs`, including a restart with an attempt left mid-send on a real SQLite file.
+
 ## Operator instructions (uncertain delivery)
+
+- `UNKNOWN` means the provider may or may not have delivered the reply. The desk will not send anything else on that ticket until it is resolved.
+- Next step: press Check delivery. If the provider finds the reference, the ticket becomes `SENT` and nothing is resent.
+- If it still says `UNKNOWN`, do not retype and resend the reply. Wait and check again, or confirm with the customer through another channel and escalate.
+- `FAILED` means the provider refused before accepting. Nothing was delivered, so sending the same approved reply again is safe.
+- After a restart, a send that was in flight shows as `UNKNOWN`. Handle it the same way.
 
 ## Remaining risks / unfinished
 
