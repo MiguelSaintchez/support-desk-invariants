@@ -29,6 +29,12 @@
 - A message already dispatched before takeover is not recalled (allowed by the README).
 - Test: `test/takeover.test.mjs`.
 
+**Safe inbound delivery**
+- Every replay used to add another customer message and audit entry. A new `inbound_events` table with `PRIMARY KEY (tenant_id, event_id)` records each event once; Alpha and Beta can both send `event-1`.
+- The event row, the message and the audit entry share one transaction (`INSERT ... ON CONFLICT DO NOTHING`), so they succeed or fail together. A duplicate gets 200 with `duplicate: true`.
+- Webhook authentication was already enforced (401); it is now covered by a test.
+- Test: `test/inbound.test.mjs`, including a real HTTP server with 5 overlapping replays, a bad secret and a process restart.
+
 ## Operator instructions (uncertain delivery)
 
 - `UNKNOWN` means the provider may or may not have delivered the reply. The desk will not send anything else on that ticket until it is resolved.

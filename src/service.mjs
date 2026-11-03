@@ -21,11 +21,19 @@ export class DeskService {
   receiveWebhook(event) {
     const t = this.db.prepare('SELECT * FROM tickets WHERE id = ? AND tenant_id = ?')
       .get(event.ticketId, event.tenantId);
-    if (!t || !event.eventId || typeof event.body !== 'string') throw new DeskError(400, 'Invalid event');
-    this.db.prepare('INSERT INTO messages(ticket_id, event_id, body) VALUES (?, ?, ?)')
-      .run(t.id, event.eventId, event.body);
-    record(this.db, t.id, 'inbound', event.eventId);
-    return { accepted: true };
+    if (!t || typeof event.eventId !== 'string' || !event.eventId || typeof event.body !== 'string')
+      throw new DeskError(400, 'Invalid event');
+    // Event identity is (organization, eventId). The event row, the message and the audit entry commit together;
+    // a replay hits the primary key, changes nothing and still gets 200 so the sender stops retrying.
+    return tx(this.db, () => {
+      const fresh = this.db.prepare(`INSERT INTO inbound_events(tenant_id, event_id, ticket_id) VALUES (?, ?, ?)
+        ON CONFLICT DO NOTHING`).run(t.tenant_id, event.eventId, t.id).changes;
+      if (!fresh) return { accepted: true, duplicate: true };
+      this.db.prepare('INSERT INTO messages(ticket_id, event_id, body) VALUES (?, ?, ?)')
+        .run(t.id, event.eventId, event.body);
+      record(this.db, t.id, 'inbound', event.eventId);
+      return { accepted: true };
+    });
   }
   updateDraft(actor, id, body) {
     this.row(actor, id);
