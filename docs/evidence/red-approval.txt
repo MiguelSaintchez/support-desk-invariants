@@ -1,0 +1,71 @@
+✖ editing an approved draft invalidates the approval (24.0716ms)
+✖ overlapping send requests dispatch the approved version once (65.8394ms)
+✖ a repeated click after a successful send does not send again (10.0975ms)
+✖ the provider receives the approved snapshot even if the draft changes mid-send (32.3996ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 617.4278
+
+✖ failing tests:
+
+test at test\approval.test.mjs:22:1
+✖ editing an approved draft invalidates the approval (24.0716ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (test/approval.test.mjs:28:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 409 },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\approval.test.mjs:33:1
+✖ overlapping send requests dispatch the approved version once (65.8394ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'fulfilled',
+  +   'fulfilled'
+  -   'rejected'
+    ]
+  
+      at TestContext.<anonymous> (test/approval.test.mjs:39:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'fulfilled', 'fulfilled' ],
+    expected: [ 'fulfilled', 'rejected' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\approval.test.mjs:45:1
+✖ a repeated click after a successful send does not send again (10.0975ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (test/approval.test.mjs:51:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { status: 409 },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test\approval.test.mjs:56:1
+✖ the provider receives the approved snapshot even if the draft changes mid-send (32.3996ms)
+  TypeError: Cannot read properties of undefined (reading 'body')
+      at TestContext.<anonymous> (test/approval.test.mjs:65:53)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)

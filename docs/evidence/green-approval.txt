@@ -1,0 +1,12 @@
+✔ editing an approved draft invalidates the approval (6.1559ms)
+✔ overlapping send requests dispatch the approved version once (28.1121ms)
+✔ a repeated click after a successful send does not send again (3.9061ms)
+✔ the provider receives the approved snapshot even if the draft changes mid-send (24.9324ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 324.6025

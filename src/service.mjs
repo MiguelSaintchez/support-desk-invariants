@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { openStore, record, ticketView, DeskError } from './store.mjs';
+import { openStore, record, ticketView, tx, DeskError } from './store.mjs';
 
 // This inherited implementation is intentionally incomplete. See README acceptance criteria.
 export class DeskService {
@@ -49,20 +49,53 @@ export class DeskService {
     return this.getTicket(actor, id);
   }
   async sendReply(actor, id, { automatic = false } = {}) {
-    const t = this.row(actor, id);
-    if (t.approved_version == null) throw new DeskError(409, 'Approve the reply first');
+    this.row(actor, id);
+    const who = automatic ? 'automation' : actor.id;
+    const attempt = this.claimDispatch(actor, id, who);
     let result;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let n = 0; n < 2; n++) {
       try {
-        result = await this.provider.send({ clientRef: randomUUID(), ticketId: id, body: t.draft });
+        result = await this.provider.send({ clientRef: attempt.client_ref, ticketId: id, body: attempt.body });
         break;
       } catch (error) {
-        if (attempt === 1) throw error;
+        if (n === 1) throw error;
       }
     }
-    this.db.prepare("UPDATE tickets SET send_state = 'SENT' WHERE id = ?").run(id);
-    record(this.db, id, 'sent', `${automatic ? 'automation' : actor.id}: ${result.providerMessageId}`);
+    tx(this.db, () => {
+      this.db.prepare("UPDATE attempts SET state = 'SENT', provider_id = ? WHERE id = ?").run(result.providerMessageId, attempt.id);
+      this.db.prepare("UPDATE tickets SET send_state = 'SENT' WHERE id = ? AND version = ?").run(id, attempt.version);
+      record(this.db, id, 'sent', `${who}: v${attempt.version} ${result.providerMessageId}`);
+    });
     return this.getTicket(actor, id);
+  }
+  // Check and claim are one INSERT ... SELECT, done before any await, so the database decides which request wins.
+  // UNIQUE(ticket_id, version) makes a second claim on the same approved version fail.
+  claimDispatch(actor, id, who) {
+    const clientRef = randomUUID();
+    let claimed = 0;
+    try {
+      claimed = tx(this.db, () => {
+        const n = this.db.prepare(`INSERT INTO attempts(ticket_id, version, client_ref, body, state)
+          SELECT id, version, ?, draft, 'SENDING' FROM tickets
+          WHERE id = ? AND tenant_id = ? AND approved_version = version`).run(clientRef, id, actor.tenantId).changes;
+        if (n) {
+          this.db.prepare("UPDATE tickets SET send_state = 'SENDING' WHERE id = ?").run(id);
+          record(this.db, id, 'dispatch_started', `${who}: ${clientRef}`);
+        }
+        return n;
+      });
+    } catch (error) {
+      if (!/UNIQUE constraint failed/.test(error.message)) throw error;
+    }
+    if (!claimed) throw this.refusal(actor, id);
+    return this.db.prepare('SELECT * FROM attempts WHERE client_ref = ?').get(clientRef);
+  }
+  refusal(actor, id) {
+    const t = this.row(actor, id);
+    if (t.approved_version !== t.version) return new DeskError(409, 'Approve the current saved draft first');
+    const prior = this.db.prepare('SELECT state FROM attempts WHERE ticket_id = ? AND version = ?').get(id, t.version);
+    if (prior) return new DeskError(409, `This approved version was already dispatched (${prior.state})`);
+    return new DeskError(409, 'Send refused');
   }
   async reconcile(actor, id) {
     this.row(actor, id);

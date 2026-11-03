@@ -39,6 +39,13 @@ export function openStore(path) {
   return db;
 }
 
+// All-or-nothing write. IMMEDIATE takes the write lock up front so a second process waits instead of interleaving.
+export function tx(db, fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try { const result = fn(); db.exec('COMMIT'); return result; }
+  catch (error) { db.exec('ROLLBACK'); throw error; }
+}
+
 export function record(db, id, action, detail) {
   db.prepare('INSERT INTO audit(ticket_id, action, detail) VALUES (?, ?, ?)')
     .run(id, action, detail);
