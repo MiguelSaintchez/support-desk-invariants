@@ -1,0 +1,30 @@
+✖ after takeover the server refuses an automation dispatch and audits it (52.3534ms)
+✔ after takeover the human can still send an approved reply (11.0778ms)
+✔ before takeover, automation still needs approval (8.3719ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310.7186
+
+✖ failing tests:
+
+test at test\takeover.test.mjs:16:1
+✖ after takeover the server refuses an automation dispatch and audits it (52.3534ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (test/takeover.test.mjs:23:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

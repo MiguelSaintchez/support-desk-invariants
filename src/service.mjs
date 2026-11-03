@@ -53,7 +53,7 @@ export class DeskService {
   async sendReply(actor, id, { automatic = false } = {}) {
     this.row(actor, id);
     const who = automatic ? 'automation' : actor.id;
-    const attempt = this.claimDispatch(actor, id, who);
+    const attempt = this.claimDispatch(actor, id, who, automatic);
     let result;
     try {
       // One call per claim. The provider does not deduplicate clientRef, so a blind retry can deliver twice.
@@ -82,19 +82,21 @@ export class DeskService {
   }
   // Check and claim are one INSERT ... SELECT, done before any await, so the database decides which request wins.
   // UNIQUE(ticket_id, version) makes a second claim on the same approved version fail. While any attempt on the
-  // ticket is SENDING or UNKNOWN, nothing else is dispatched until a person checks delivery.
-  claimDispatch(actor, id, who) {
-    const ready = `id = ? AND tenant_id = ? AND approved_version = version
+  // ticket is SENDING or UNKNOWN, nothing else is dispatched until a person checks delivery. An automatic dispatch
+  // also needs owner = 'automation' in the same statement, so a takeover committed first always wins.
+  claimDispatch(actor, id, who, automatic) {
+    const ready = `id = ? AND tenant_id = ? AND (? = 0 OR owner = 'automation') AND approved_version = version
       AND NOT EXISTS (SELECT 1 FROM attempts u WHERE u.ticket_id = tickets.id AND u.state IN ('SENDING', 'UNKNOWN'))`;
+    const params = [id, actor.tenantId, automatic ? 1 : 0];
     let attempt;
     try {
       attempt = tx(this.db, () => {
         // An explicit rejection (503) means never accepted, so that attempt may be claimed again with the same clientRef.
         const retried = this.db.prepare(`UPDATE attempts SET state = 'SENDING' WHERE state = 'FAILED'
-          AND (ticket_id, version) IN (SELECT id, version FROM tickets WHERE ${ready})`).run(id, actor.tenantId).changes;
+          AND (ticket_id, version) IN (SELECT id, version FROM tickets WHERE ${ready})`).run(...params).changes;
         const clientRef = randomUUID();
         const inserted = retried ? 0 : this.db.prepare(`INSERT INTO attempts(ticket_id, version, client_ref, body, state)
-          SELECT id, version, ?, draft, 'SENDING' FROM tickets WHERE ${ready}`).run(clientRef, id, actor.tenantId).changes;
+          SELECT id, version, ?, draft, 'SENDING' FROM tickets WHERE ${ready}`).run(clientRef, ...params).changes;
         if (!retried && !inserted) return null;
         const claimed = this.db.prepare(`SELECT * FROM attempts WHERE ticket_id = ? AND state = 'SENDING'`).get(id);
         this.db.prepare("UPDATE tickets SET send_state = 'SENDING' WHERE id = ?").run(id);
@@ -104,11 +106,16 @@ export class DeskService {
     } catch (error) {
       if (!/UNIQUE constraint failed/.test(error.message)) throw error;
     }
-    if (!attempt) throw this.refusal(actor, id);
+    if (!attempt) throw this.refusal(actor, id, automatic);
     return attempt;
   }
-  refusal(actor, id) {
+  // Explains a claim that inserted nothing. The checks mirror the claim's WHERE clause, most important first.
+  refusal(actor, id, automatic) {
     const t = this.row(actor, id);
+    if (automatic && t.owner !== 'automation') {
+      tx(this.db, () => record(this.db, id, 'automation_blocked', `owner is ${t.owner}; automatic dispatch refused`));
+      return new DeskError(409, 'A human took over this ticket; automation cannot send');
+    }
     const open = this.db.prepare("SELECT state FROM attempts WHERE ticket_id = ? AND state IN ('SENDING', 'UNKNOWN')").get(id);
     if (open) return new DeskError(409, `Unresolved delivery (${open.state}): check delivery first`);
     if (t.approved_version !== t.version) return new DeskError(409, 'Approve the current saved draft first');

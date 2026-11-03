@@ -23,6 +23,12 @@
 - `reconcile` looks up the stored `clientRef`: `delivered` resolves to `SENT` without resending; `not_found` or a failed lookup stays `UNKNOWN` (`reconcile_inconclusive`).
 - Test: `test/delivery.test.mjs`, including a restart with an attempt left mid-send on a real SQLite file.
 
+**Human takeover**
+- The starter never looked at `owner`, so automation kept sending after a person took over. An automatic dispatch now has to match `owner = 'automation'` inside the same claim statement. Check and claim cannot be separated, so a takeover committed first always wins.
+- A blocked automatic dispatch returns 409 and writes `automation_blocked` to the audit trail. The human can still send an approved reply.
+- A message already dispatched before takeover is not recalled (allowed by the README).
+- Test: `test/takeover.test.mjs`.
+
 ## Operator instructions (uncertain delivery)
 
 - `UNKNOWN` means the provider may or may not have delivered the reply. The desk will not send anything else on that ticket until it is resolved.
