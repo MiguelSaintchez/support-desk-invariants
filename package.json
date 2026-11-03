@@ -10,6 +10,7 @@
     "start": "node src/server.mjs",
     "provider": "node src/mock-provider.mjs",
     "test": "node --test test/*.test.mjs",
-    "event": "node src/replay-event.mjs"
+    "event": "node src/replay-event.mjs",
+    "mode": "node scripts/provider-mode.mjs"
   }
 }

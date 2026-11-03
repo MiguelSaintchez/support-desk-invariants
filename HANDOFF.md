@@ -35,6 +35,12 @@
 - Webhook authentication was already enforced (401); it is now covered by a test.
 - Test: `test/inbound.test.mjs`, including a real HTTP server with 5 overlapping replays, a bad secret and a process restart.
 
+**Usable handoff (UI)**
+- The ticket view shows a "Next safe action" line built from delivery state, approval and owner (for example "Check delivery. Do not resend.").
+- Delivery attempts (version, state, clientRef, provider id) and the audit trail (time, action, detail) are readable lines instead of raw JSON.
+- Customer text is still set with `textContent`; the page has no `innerHTML`. `npm run mode <mode>` switches the mock provider.
+- Verified manually in a browser, including an `<img onerror>` message shown as text (`docs/evidence/ui-check.txt`).
+
 ## Operator instructions (uncertain delivery)
 
 - `UNKNOWN` means the provider may or may not have delivered the reply. The desk will not send anything else on that ticket until it is resolved.

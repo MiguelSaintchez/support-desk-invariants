@@ -1,0 +1,22 @@
+Manual UI check, 2026-11-03 ~10:08 CST, isolated instance (desk :4310, provider :4311, temp DBs).
+Setup via HTTP: webhook body "<img src=x onerror=alert(1)>", draft v1 saved and approved,
+provider mode accept_then_timeout, send -> 502 "Delivery is uncertain. Do not resend: use Check delivery."
+
+Ticket 101 before Check delivery (page text):
+  Owner: automation | Delivery: UNKNOWN | Draft v1 | Approved v1
+  Next safe action: Check delivery. Do not resend (v1 is UNKNOWN).
+  Conversation: <img src=x onerror=alert(1)>      (rendered as text; document.querySelectorAll('img').length === 0)
+  Delivery attempts: v1 · UNKNOWN · ref 9273c1ce-... · provider none
+
+After clicking Check delivery:
+  Owner: automation | Delivery: SENT | Draft v1 | Approved v1
+  Next safe action: Reply v1 was delivered. Nothing to send.
+  Delivery attempts: v1 · SENT · ref 9273c1ce-... · provider b360f268-...
+  Audit: ... delivery_unknown ... / reconciled_delivered · agent-alpha: 9273c1ce-... b360f268-...
+
+After clicking Take over:
+  Owner: human | Delivery: SENT | Draft v1 | Approved v1
+  Next safe action: Reply v1 was delivered. Nothing to send. Automation blocked: a person owns this ticket.
+
+Console errors: one 409 from a mis-click on a send button while delivery was UNKNOWN (expected server refusal). No script errors.
+grep -c innerHTML public/index.html -> 0
