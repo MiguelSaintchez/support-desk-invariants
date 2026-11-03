@@ -45,11 +45,15 @@ export class DeskService {
     record(this.db, id, 'draft_updated', actor.id);
     return this.getTicket(actor, id);
   }
-  approveDraft(actor, id) {
+  // With a version, approval only lands if that is still the saved draft (the one the agent was looking at).
+  approveDraft(actor, id, version) {
     const t = this.row(actor, id);
     if (!t.draft) throw new DeskError(400, 'No draft');
-    this.db.prepare('UPDATE tickets SET approved_version = version WHERE id = ? AND tenant_id = ?').run(id, actor.tenantId);
-    record(this.db, id, 'approved', actor.id);
+    const expected = version === undefined ? null : Number(version);
+    const n = this.db.prepare(`UPDATE tickets SET approved_version = version
+      WHERE id = ? AND tenant_id = ? AND (? IS NULL OR version = ?)`).run(id, actor.tenantId, expected, expected).changes;
+    if (!n) throw new DeskError(409, `The draft changed (now v${t.version}); review it before approving`);
+    record(this.db, id, 'approved', `${actor.id}: v${expected ?? t.version}`);
     return this.getTicket(actor, id);
   }
   handoff(actor, id) {

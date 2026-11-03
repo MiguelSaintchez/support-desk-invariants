@@ -30,6 +30,18 @@ test('editing an approved draft invalidates the approval', async () => {
   } finally { s.close(); }
 });
 
+test('approving a version the agent no longer sees is refused', () => {
+  const s = new DeskService({ provider: fakeProvider() });
+  try {
+    s.updateDraft(alpha, 101, 'Text the agent reviewed');      // v1, shown on screen
+    s.updateDraft(alpha, 101, 'Text saved from another tab');  // v2, not reviewed
+    assert.throws(() => s.approveDraft(alpha, 101, 1), conflict);
+    assert.equal(s.getTicket(alpha, 101).approved_version, null);
+    assert.equal(s.approveDraft(alpha, 101, 2).approved_version, 2);
+    assert.equal(s.approveDraft(alpha, 101).approved_version, 2); // {} keeps working, per CONTRACT.md
+  } finally { s.close(); }
+});
+
 test('overlapping send requests dispatch the approved version once', async () => {
   const provider = fakeProvider({ delayMs: 20 });
   const s = new DeskService({ provider });
