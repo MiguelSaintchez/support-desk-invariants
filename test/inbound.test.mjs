@@ -1,12 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { DeskService } from '../src/service.mjs';
+import { serverEnv, startServer, stopServer } from './helpers.mjs';
 
 const alpha = { id: 'agent-alpha', tenantId: 'alpha' };
 const beta = { id: 'agent-beta', tenantId: 'beta' };
@@ -51,22 +49,8 @@ test('a replay after restart is still a duplicate', () => {
 });
 
 // End to end through the real HTTP server: auth, overlapping replays, and a process restart.
-async function startServer(env) {
-  const server = spawn(process.execPath, [fileURLToPath(new URL('../src/server.mjs', import.meta.url))],
-    { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
-  await new Promise((resolve, reject) => {
-    server.stdout.on('data', d => { if (String(d).includes('Support desk')) resolve(); });
-    server.on('exit', code => reject(new Error('server exited with ' + code)));
-  });
-  return server;
-}
-async function stopServer(server) { server.kill(); await once(server, 'exit'); }
-
 test('HTTP webhook: bad secret is rejected; overlapping and post-restart replays store one message', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'desk-http-'));
-  const port = String(4400 + Math.floor(Math.random() * 500));
-  const env = { PORT: port, DESK_DB: join(dir, 'desk.sqlite') };
-  const base = `http://127.0.0.1:${port}`;
+  const { dir, base, env } = serverEnv('desk-http-');
   const post = secret => fetch(base + '/webhooks/ghl', { method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Demo-Webhook-Secret': secret }, body: JSON.stringify(event) });
   const messages = async () => (await (await fetch(base + '/api/tickets/101',

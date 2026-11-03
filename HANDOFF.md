@@ -8,7 +8,7 @@
 - `DeskService.row()` now loads a ticket by `id AND tenant_id` of the actor resolved from the bearer token. Every read and action (draft, approve, send, automation, handoff, reconcile) goes through it, so another organization gets 404.
 - The `UPDATE` statements also carry `tenant_id`, so a future caller that skips `row()` still cannot write across tenants.
 - A `tenantId` in a request body is ignored by every authenticated route.
-- Test: `test/isolation.test.mjs` (red/green output in `docs/evidence/`).
+- Test: `test/isolation.test.mjs` (red/green output in `docs/evidence/`). Its HTTP case runs the real server: a beta token gets 404 on ticket 101, also when the body says `tenantId: "alpha"`, and the ticket is unchanged. Against the starter it got 200.
 
 **Exact approval and single dispatch**
 - Sending used to need only "some version was approved", so an edit after approval went out unapproved. Now a send needs `approved_version = version`, and any draft save bumps `version`.

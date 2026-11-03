@@ -1,0 +1,29 @@
+✖ HTTP: a beta token cannot read or edit alpha ticket 101, even with tenantId in the body (408.5032ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 748.0998
+
+✖ failing tests:
+
+test at test\isolation.test.mjs:35:1
+✖ HTTP: a beta token cannot read or edit alpha ticket 101, even with tenantId in the body (408.5032ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 404
+  
+      at TestContext.<anonymous> (test/isolation.test.mjs:45:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 404,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

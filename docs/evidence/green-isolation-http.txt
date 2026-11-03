@@ -1,0 +1,9 @@
+✔ HTTP: a beta token cannot read or edit alpha ticket 101, even with tenantId in the body (395.3419ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 688.4014
