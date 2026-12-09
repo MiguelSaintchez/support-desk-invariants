@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { openStore, record, ticketView, tx, DeskError } from './store.mjs';
 
-// This inherited implementation is intentionally incomplete. See README acceptance criteria.
+// Started from a deliberately incomplete starter. README.md lists the invariants this now enforces.
 export class DeskService {
   constructor({ databasePath = ':memory:', provider }) {
     this.db = openStore(databasePath);
