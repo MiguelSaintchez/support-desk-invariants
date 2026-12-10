@@ -86,4 +86,4 @@ A refused approval or send returns 409 with a reason the inbox shows to the agen
 
 ## License
 
-None. Part of the code came from the exercise starter, so I can't grant a license for it. Read it freely; don't reuse it.
+None.
